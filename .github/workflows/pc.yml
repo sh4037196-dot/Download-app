@@ -1,0 +1,16 @@
+name: PC
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install pyinstaller==6.11.1
+      - run: gh release download v26.3.27 -R XTLS/Xray-core -p Xray-windows-64.zip && unzip Xray-windows-64.zip xray.exe
+        env: {GH_TOKEN: '${{ github.token }}'}
+      - run: pyinstaller --onefile --windowed --name DuckKingVPN --add-binary "xray.exe;." duckking.py
+      - uses: actions/upload-artifact@v4
+        with: {name: DuckKingVPN-windows, path: dist/*}
